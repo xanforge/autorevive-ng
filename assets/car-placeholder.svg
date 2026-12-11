@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+  <title id="t">Demo placeholder illustration</title>
+  <desc id="d">Original generic car silhouette for the AutoRevive NG demo template. Replace with your own workshop photo.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171d25"/><stop offset=".55" stop-color="#0d1117"/><stop offset="1" stop-color="#241c08"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5b400"/><stop offset="1" stop-color="#9a7000"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g stroke="rgba(255,255,255,.07)" stroke-width="2">
+    <path d="M0 620h1200M0 680h1200M0 740h1200"/>
+    <path d="M150 0v800M400 0v800M650 0v800M900 0v800"/>
+  </g>
+  <!-- Original generic silhouette: no brand, model or third-party artwork. -->
+  <path fill="url(#body)" d="M150 540c30-70 95-95 190-108l95-88c28-26 66-40 112-40h150c48 0 88 16 122 48l78 74c78 12 132 42 152 92 8 20-6 40-30 40H168c-22 0-28-8-18-18z"/>
+  <path fill="#10151c" d="M452 424l72-68c16-15 38-23 62-23h44v91zm224-91h30c34 0 63 12 88 36l56 55H676z"/>
+  <circle cx="330" cy="560" r="72" fill="#0a0d11"/><circle cx="330" cy="560" r="34" fill="#39424e"/><circle cx="330" cy="560" r="12" fill="#f5b400"/>
+  <circle cx="875" cy="560" r="72" fill="#0a0d11"/><circle cx="875" cy="560" r="34" fill="#39424e"/><circle cx="875" cy="560" r="12" fill="#f5b400"/>
+  <rect x="150" y="500" width="900" height="14" rx="7" fill="rgba(255,255,255,.25)"/>
+  <text x="600" y="700" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="4" fill="#f3f4f6">DEMO PLACEHOLDER</text>
+  <text x="600" y="744" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="24" fill="#b8c0ca">Replace with your own workshop photo</text>
+</svg>

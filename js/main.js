@@ -1,4 +1,8 @@
 'use strict';
+/* DEMO TEMPLATE: replace this placeholder with the real business WhatsApp number
+   (country code + number, digits only) before launch. Also replace every
+   wa.me/2340000000000 link in the HTML pages. */
+const DEMO_WHATSAPP_NUMBER = '2340000000000';
 (() => {
   const toggle = document.querySelector('.nav-toggle');
   const nav = document.querySelector('.nav-links');
@@ -43,15 +47,15 @@
       const data = new FormData(form);
       const value = key => String(data.get(key) || 'Not provided').trim();
       const msg = [
-        'Hello AutoRevive NG, I would like to discuss a vehicle project.', '',
+        'Hello [Demo template — replace with your business name], I would like to make an auto repair enquiry.', '',
         `Name: ${value('name')}`, `Phone / WhatsApp: ${value('phone')}`,
         `Vehicle: ${value('car')}`, `Model year: ${value('year')}`,
         `Vehicle status: ${value('ownership')}`, `Indicative budget: ${value('budget')}`,
         `Service interest: ${value('service')}`, `Project details: ${value('message')}`, '',
         'I understand this is an enquiry only. Feasibility, scope, price and timing must be confirmed before any project is agreed.'
       ].join('\n');
-      const url = 'https://wa.me/2349133064152?text=' + encodeURIComponent(msg);
-      if (status) status.textContent = 'Opening WhatsApp so you can review and send your enquiry…';
+      const url = 'https://wa.me/' + DEMO_WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+      if (status) status.textContent = 'Opening WhatsApp (demo placeholder number — replace before launch) so you can review your enquiry…';
       window.open(url, '_blank', 'noopener,noreferrer');
       if (status) status.innerHTML = 'WhatsApp should open in a new tab. If it does not, <a href="' + url + '" target="_blank" rel="noopener noreferrer">tap here to open your enquiry</a>.';
     });
