@@ -22,7 +22,7 @@ class SiteTest(unittest.TestCase):
 
     def test_license_and_readme_offer(self):
         self.assertIn("MIT License", (ROOT / "LICENSE").read_text(encoding="utf-8"))
-        self.assertIn("Godbless Niboro", (ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("Blxkhearted Xvn", (ROOT / "LICENSE").read_text(encoding="utf-8"))
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for needle in ("xandamaestro@gmail.com", "+2347037950212", "$200", "$150"):
             self.assertIn(needle, readme)
