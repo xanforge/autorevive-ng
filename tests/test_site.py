@@ -1,5 +1,7 @@
 """Stdlib unittest wrapper around scripts/check_site.py. Run: python -m unittest discover -s tests -v"""
 import importlib.util
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -26,6 +28,39 @@ class SiteTest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for needle in ("xandamaestro@gmail.com", "+2347037950212", "$200", "$150"):
             self.assertIn(needle, readme)
+
+
+
+class CheckerRegressionTest(unittest.TestCase):
+    """Each new check must actually fail on a mutated copy of the site."""
+
+    def mutated_errors(self, mutate):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in check_site.PAGES:
+                shutil.copy(ROOT / name, root / name)
+            for rel in ("css/style.css", "js/main.js", "assets/car-placeholder.svg",
+                        "assets/favicon.svg", "LICENSE", "README.md"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / rel, root / rel)
+            page = root / "index.html"
+            page.write_text(mutate(page.read_text(encoding="utf-8")), encoding="utf-8")
+            return check_site.check(root)
+
+    def test_duplicate_id_is_caught(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>", '<span id="siteYear"></span></body>'))
+        self.assertTrue(any("duplicate id 'siteYear'" in e for e in errors), errors)
+
+    def test_blank_link_without_noopener_is_caught(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>", '<a href="https://example.com" target="_blank">x</a></body>'))
+        self.assertTrue(any("without rel=noopener" in e for e in errors), errors)
+
+    def test_dangling_label_for_is_caught(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>", '<label for="no-such-field">Name</label></body>'))
+        self.assertTrue(any("no matching id" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

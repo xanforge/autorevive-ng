@@ -2,8 +2,10 @@
 """Stdlib-only checker for this static demo template.
 
 Fails (exit 1) if: a page lacks lang/title/meta description/OG/demo labelling,
-an internal link or anchor is broken, an image lacks alt text, an image/font
-is hotlinked, or the old unverified contact details reappear.
+an internal link or anchor is broken, an id is duplicated, a target="_blank"
+link lacks rel="noopener", a <label for> points at a missing id, an image
+lacks alt text, an image/font is hotlinked, or the old unverified contact
+details reappear.
 External links (wa.me, mailto:, tel:) are not fetched — no network needed.
 """
 from __future__ import annotations
@@ -27,6 +29,9 @@ class Page(HTMLParser):
         self.links: list[str] = []
         self.ids: set[str] = set()
         self.imgs_without_alt: list[str] = []
+        self.duplicate_ids: list[str] = []
+        self.unsafe_blank_links: list[str] = []
+        self.label_fors: list[str] = []
         self.lang = None
         self.title = ""
         self._in_title = False
@@ -43,7 +48,14 @@ class Page(HTMLParser):
             if key:
                 self.metas[key] = a.get("content", "")
         if a.get("id"):
+            if a["id"] in self.ids and a["id"] not in self.duplicate_ids:
+                self.duplicate_ids.append(a["id"])
             self.ids.add(a["id"])
+        if tag == "a" and (a.get("target") or "").lower() == "_blank":
+            if "noopener" not in (a.get("rel") or "").lower().split():
+                self.unsafe_blank_links.append(a.get("href", "?"))
+        if tag == "label" and a.get("for"):
+            self.label_fors.append(a["for"])
         for attr in ("href", "src"):
             if a.get(attr):
                 self.links.append(a[attr])
@@ -85,6 +97,13 @@ def check(root: Path = ROOT) -> list[str]:
         for bad in FORBIDDEN:
             if bad in text.lower():
                 errors.append(f"{name}: forbidden hotlink/old contact {bad!r} present")
+        for dup in page.duplicate_ids:
+            errors.append(f"{name}: duplicate id {dup!r} (anchors/labels/JS become ambiguous)")
+        for href in page.unsafe_blank_links:
+            errors.append(f"{name}: target=_blank link without rel=noopener: {href}")
+        for target in page.label_fors:
+            if target not in page.ids:
+                errors.append(f"{name}: <label for={target!r}> has no matching id")
         for src in page.imgs_without_alt:
             errors.append(f"{name}: <img> without alt: {src}")
         for link in page.links:
