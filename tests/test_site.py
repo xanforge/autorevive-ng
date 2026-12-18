@@ -62,6 +62,24 @@ class CheckerRegressionTest(unittest.TestCase):
             "</body>", '<label for="no-such-field">Name</label></body>'))
         self.assertTrue(any("no matching id" in e for e in errors), errors)
 
+    def test_placeholder_only_field_is_caught(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>", '<input name="phone" placeholder="Your number"></body>'))
+        self.assertTrue(any("has no label" in e for e in errors), errors)
+
+    def test_wrapped_and_aria_labelled_fields_pass(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>",
+            '<label>Phone <input name="phone"></label>'
+            '<input name="town" aria-label="Town">'
+            '<input type="submit" value="Send"></body>'))
+        self.assertFalse(any("has no label" in e for e in errors), errors)
+
+    def test_missing_viewport_is_caught(self):
+        errors = self.mutated_errors(
+            lambda t: t.replace('name="viewport"', 'name="not-viewport"'))
+        self.assertTrue(any("viewport" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,9 @@
 
 Fails (exit 1) if: a page lacks lang/title/meta description/OG/demo labelling,
 an internal link or anchor is broken, an id is duplicated, a target="_blank"
-link lacks rel="noopener", a <label for> points at a missing id, an image
+link lacks rel="noopener", a <label for> points at a missing id, a form field
+has no label (a placeholder is not a label), the viewport meta is missing or
+not device-width (most customers arrive on a phone), an image
 lacks alt text, an image/font is hotlinked, or the old unverified contact
 details reappear.
 External links (wa.me, mailto:, tel:) are not fetched — no network needed.
@@ -32,6 +34,8 @@ class Page(HTMLParser):
         self.duplicate_ids: list[str] = []
         self.unsafe_blank_links: list[str] = []
         self.label_fors: list[str] = []
+        self.fields: list[dict] = []
+        self._label_depth = 0
         self.lang = None
         self.title = ""
         self._in_title = False
@@ -54,8 +58,21 @@ class Page(HTMLParser):
         if tag == "a" and (a.get("target") or "").lower() == "_blank":
             if "noopener" not in (a.get("rel") or "").lower().split():
                 self.unsafe_blank_links.append(a.get("href", "?"))
-        if tag == "label" and a.get("for"):
-            self.label_fors.append(a["for"])
+        if tag == "label":
+            self._label_depth += 1
+            if a.get("for"):
+                self.label_fors.append(a["for"])
+        if tag in ("input", "textarea", "select"):
+            field_type = (a.get("type") or "text").lower()
+            if not (tag == "input" and field_type in
+                    ("hidden", "submit", "button", "reset", "image")):
+                self.fields.append({
+                    "ident": a.get("id") or a.get("name") or field_type,
+                    "id": a.get("id"),
+                    "wrapped": self._label_depth > 0,
+                    "aria_label": (a.get("aria-label") or "").strip(),
+                    "aria_labelledby": (a.get("aria-labelledby") or "").split(),
+                })
         for attr in ("href", "src"):
             if a.get(attr):
                 self.links.append(a[attr])
@@ -65,6 +82,8 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "title":
             self._in_title = False
+        if tag == "label" and self._label_depth:
+            self._label_depth -= 1
 
     def handle_data(self, data):
         if self._in_title:
@@ -90,6 +109,10 @@ def check(root: Path = ROOT) -> list[str]:
         for meta in ("description", "og:title", "og:description", "og:image"):
             if not page.metas.get(meta):
                 errors.append(f"{name}: missing meta {meta}")
+        viewport = (page.metas.get("viewport") or "").lower().replace(" ", "")
+        if "width=device-width" not in viewport:
+            errors.append(f"{name}: viewport meta missing or not width=device-width "
+                          "(page renders zoomed-out on phones)")
         if "Demo template" not in text and "demo template" not in text:
             errors.append(f"{name}: not labelled as a demo template")
         if DEMO_NUMBER not in text:
@@ -104,6 +127,14 @@ def check(root: Path = ROOT) -> list[str]:
         for target in page.label_fors:
             if target not in page.ids:
                 errors.append(f"{name}: <label for={target!r}> has no matching id")
+        for field in page.fields:
+            labelled = (field["wrapped"] or field["aria_label"]
+                        or (field["id"] and field["id"] in page.label_fors)
+                        or (field["aria_labelledby"]
+                            and all(ref in page.ids for ref in field["aria_labelledby"])))
+            if not labelled:
+                errors.append(f"{name}: form field {field['ident']!r} has no label "
+                              "(a placeholder is not a label)")
         for src in page.imgs_without_alt:
             errors.append(f"{name}: <img> without alt: {src}")
         for link in page.links:
