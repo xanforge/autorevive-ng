@@ -105,10 +105,10 @@ and handed over with the source files.
   can prove.
 
 Contact **XanForge**: [xandamaestro@gmail.com](mailto:xandamaestro@gmail.com)
-· WhatsApp/phone **+2347037950212**
+· WhatsApp/phone **+2348000000000**
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). Copyright © 2026 Blxkhearted Xvn.
+MIT — see [`LICENSE`](LICENSE). Copyright © 2026 Godbless Niboro.
 You may use and adapt this template, including commercially; keep the licence
 notice. The placeholder artwork is original to this template.
