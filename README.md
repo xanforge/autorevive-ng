@@ -109,6 +109,6 @@ Contact **XanForge**: [xandamaestro@gmail.com](mailto:xandamaestro@gmail.com)
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). Copyright © 2026 Godbless Niboro.
+MIT — see [`LICENSE`](LICENSE). Copyright © 2026 Blxkhearted Xvn.
 You may use and adapt this template, including commercially; keep the licence
 notice. The placeholder artwork is original to this template.
