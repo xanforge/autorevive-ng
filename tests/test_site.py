@@ -80,6 +80,23 @@ class CheckerRegressionTest(unittest.TestCase):
             lambda t: t.replace('name="viewport"', 'name="not-viewport"'))
         self.assertTrue(any("viewport" in e for e in errors), errors)
 
+    def test_wa_me_with_plus_or_local_number_is_caught(self):
+        for bad in ("https://wa.me/+2340000000000", "https://wa.me/00000000000",
+                    "https://wa.me/234 000 000 0000"):
+            errors = self.mutated_errors(lambda t, bad=bad: t.replace(
+                "</body>", f'<a href="{bad}">chat</a></body>'))
+            self.assertTrue(any("wa.me link" in e for e in errors), (bad, errors))
+
+    def test_tel_with_spaces_is_caught(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>", '<a href="tel:+234 000 000 0000">call</a></body>'))
+        self.assertTrue(any("tel: link" in e for e in errors), errors)
+
+    def test_mailto_without_address_is_caught(self):
+        errors = self.mutated_errors(lambda t: t.replace(
+            "</body>", '<a href="mailto:not-an-address">mail</a></body>'))
+        self.assertTrue(any("mailto: link" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

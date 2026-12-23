@@ -6,9 +6,11 @@ an internal link or anchor is broken, an id is duplicated, a target="_blank"
 link lacks rel="noopener", a <label for> points at a missing id, a form field
 has no label (a placeholder is not a label), the viewport meta is missing or
 not device-width (most customers arrive on a phone), an image
-lacks alt text, an image/font is hotlinked, or the old unverified contact
-details reappear.
-External links (wa.me, mailto:, tel:) are not fetched — no network needed.
+lacks alt text, an image/font is hotlinked, a contact link is malformed
+(wa.me needs digits-only international format — no '+', spaces or a local
+0… number; tel: needs +<digits>; mailto: needs a real address), or the old
+unverified contact details reappear.
+External links are not fetched — no network needed.
 """
 from __future__ import annotations
 
@@ -141,8 +143,25 @@ def check(root: Path = ROOT) -> list[str]:
             if re.match(r"^(https?:)?//", link):
                 if re.search(r"\.(png|jpe?g|gif|webp|svg|css|js|woff2?)(\?|$)", link):
                     errors.append(f"{name}: hotlinked asset {link}")
+                parts = urlsplit(link)
+                if (parts.hostname or "") == "wa.me":
+                    number = parts.path.strip("/")
+                    if not re.fullmatch(r"[1-9]\d{6,14}", number):
+                        errors.append(
+                            f"{name}: wa.me link {link!r} is not digits-only "
+                            "international format (no '+', spaces, or local 0… number)")
                 continue
-            if link.startswith(("mailto:", "tel:", "data:", "javascript:")):
+            if link.startswith("tel:"):
+                if not re.fullmatch(r"tel:\+\d{7,15}", link):
+                    errors.append(f"{name}: tel: link {link!r} is not +<digits> "
+                                  "(spaces/local format break tap-to-call)")
+                continue
+            if link.startswith("mailto:"):
+                address = unquote(link[len("mailto:"):].split("?", 1)[0])
+                if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", address):
+                    errors.append(f"{name}: mailto: link {link!r} has no valid address")
+                continue
+            if link.startswith(("data:", "javascript:")):
                 continue
             parts = urlsplit(link)
             target = unquote(parts.path) or name
